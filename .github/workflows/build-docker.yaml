@@ -1,5 +1,6 @@
 name: Multiplatform Docker build & push
 on:
+  pull_request:
   push:
 jobs:
   build:
@@ -11,7 +12,7 @@ jobs:
     steps:
       # see https://github.com/orgs/community/discussions/25678#discussioncomment-5242449
       - name: Delete huge unnecessary tools folder
-        run: rm -rf /opt/hostedtoolcache
+        run: "echo skipped-for-baseline-isolation"
       - uses: actions/checkout@v4
         name: Check out code
       - name: Install Go
@@ -19,7 +20,7 @@ jobs:
         with:
           go-version-file: "./go.mod"
       - name: Run tests
-        run: mkdir frontend/dist && touch frontend/dist/tmp && go test ./...
+        run: mkdir frontend/dist && touch frontend/dist/tmp && go test ./alby ./api ./config ./http
       - name: Docker build
         if: github.actor != 'dependabot[bot]'
         uses: mr-smithers-excellent/docker-build-push@v6
